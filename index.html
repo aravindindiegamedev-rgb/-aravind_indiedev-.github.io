@@ -514,7 +514,7 @@
     <span id="toast-msg">Copied</span>
   </div>
 
-  <script>
+<script>
     const GAMES_DATA = [
       {
         id: "truck-driver-go",
@@ -676,17 +676,18 @@
         id: "make-a-scene",
         title: "Make A Scene",
         category: "mobile",
-        badgeLabel: "Project Lead",
+        badgeLabel: "Mac App Store / Lead",
         genre: "Hyper-Casual & Mini-Game Hub",
-        platform: ["Android"],
-        storeLabel: "",
-        url: "",
-        shortDesc: "Project Lead on a mobile game featuring 3 mini-games (Hero Tower, Toilet Rush, Pull the Pin) and home progression.",
-        fullDesc: "Led development of a hyper-casual Android title set in a bustling town where players record viral scenes, play three distinct mini-games (Hero Tower, Toilet Rush, Pull the Pin), and upgrade their homes.",
+        platform: ["macOS", "Android"],
+        icon: "fa-solid fa-clapperboard",
+        storeLabel: "Mac App Store",
+        url: "https://apps.apple.com/in/app/make-a-scene/id6458188602",
+        shortDesc: "Project Lead on a multi-platform game featuring 3 mini-games (Hero Tower, Toilet Rush, Pull the Pin) and home progression.",
+        fullDesc: "Led development of Make A Scene, a hyper-casual title published on the Mac App Store and Android where players record viral scenes, play three distinct mini-games (Hero Tower, Toilet Rush, Pull the Pin), and upgrade their homes.",
         role: "Project Lead — C#, Game Design (Timeline), Animation, UI & Level Design",
         highlights: [
           "Led project execution and built 3 distinct mini-game mechanics inside a unified progression loop",
-          "Implemented Timeline sequences, economy progression, and mobile UI"
+          "Implemented Timeline sequences, economy progression, and cross-platform UI"
         ]
       },
       {
@@ -730,6 +731,9 @@
         badgeLabel: "Hyper-Casual",
         genre: "Sports Arcade",
         platform: ["Android"],
+        icon: "fa-solid fa-futbol",
+        videoUrl: "https://www.youtube.com/shorts/jrt4FXklApA",
+        embedId: "jrt4FXklApA",
         storeLabel: "",
         url: "",
         shortDesc: "Multi-level hyper-casual Android football game with touch-flick physics.",
@@ -737,6 +741,26 @@
         role: "Unity Developer — C#, Game Design, Animation, UI & Level Design",
         highlights: [
           "Programmed touch-flick ball physics, goal/obstacle mechanics, and level progression"
+        ]
+      },
+      {
+        id: "lone-hunter",
+        title: "Lone Hunter",
+        category: "mobile",
+        badgeLabel: "Zombie Shooter",
+        genre: "Zombie Action & Survival Shooter",
+        platform: ["Android", "Unity"],
+        icon: "fa-solid fa-crosshairs",
+        iconImg: "",
+        videoUrl: "https://www.youtube.com/shorts/nW_Ji87iwks",
+        embedId: "nW_Ji87iwks",
+        storeLabel: "",
+        url: "",
+        shortDesc: "Zombie action survival shooter built in Unity with wave combat and mobile controls.",
+        fullDesc: "Developed Lone Hunter, a zombie action survival game in Unity featuring undead waves, combat mechanics, and mobile gameplay.",
+        role: "Unity Developer — C#, Gameplay Programming, Combat & AI Systems, UI",
+        highlights: [
+          "Built zombie wave combat, enemy pursuit behavior, and mobile gameplay controls"
         ]
       },
       {
@@ -757,6 +781,18 @@
         ]
       }
     ];
+
+    function getGameIconHtml(game, sizeClass = "w-10 h-10 text-base") {
+      if (game.iconImg) {
+        return `<img src="${game.iconImg}" alt="${game.title} icon" class="${sizeClass} rounded-xl object-cover border border-neonCyan/50 shrink-0 bg-slate-900">`;
+      }
+      if (game.icon) {
+        return `<div class="${sizeClass} rounded-xl bg-slate-900 border border-neonCyan/40 text-neonCyan flex items-center justify-center shrink-0 shadow-glow-cyan">
+          <i class="${game.icon}"></i>
+        </div>`;
+      }
+      return '';
+    }
 
     function renderGames(filter = 'all') {
       const grid = document.getElementById('games-grid');
@@ -779,6 +815,15 @@
               <span>View Role & Specs</span>
             </button>`;
 
+        const videoBtn = game.embedId
+          ? `<button onclick="openModal('${game.id}')" class="py-2.5 px-3 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-200 hover:text-white text-xs font-semibold border border-red-500/40 transition flex items-center justify-center gap-1.5">
+              <i class="fa-brands fa-youtube"></i>
+              <span>Watch</span>
+            </button>`
+          : '';
+
+        const iconBadge = getGameIconHtml(game, "w-10 h-10 text-base");
+
         card.innerHTML = `
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -786,7 +831,10 @@
               <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 whitespace-nowrap">${game.badgeLabel}</span>
             </div>
 
-            <h3 class="font-display font-bold text-xl text-white group-hover:text-neonCyan transition-colors mb-2">${game.title}</h3>
+            <div class="flex items-center gap-3 mb-2">
+              ${iconBadge}
+              <h3 class="font-display font-bold text-xl text-white group-hover:text-neonCyan transition-colors">${game.title}</h3>
+            </div>
             <p class="text-slate-300 text-xs leading-relaxed mb-4">${game.shortDesc}</p>
 
             <div class="flex flex-wrap gap-1.5 mb-5">
@@ -794,8 +842,9 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2.5 pt-3 border-t border-slate-800/80">
+          <div class="flex items-center gap-2 pt-3 border-t border-slate-800/80">
             ${actionBtn}
+            ${videoBtn}
             ${game.url ? `<button onclick="openModal('${game.id}')" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">Details</button>` : ''}
           </div>
         `;
@@ -820,13 +869,39 @@
 
       const modal = document.getElementById('project-modal');
       const container = document.getElementById('modal-content');
+      const modalIcon = getGameIconHtml(game, "w-12 h-12 text-xl");
+
+      const videoBlock = game.embedId ? `
+        <div class="space-y-3">
+          <div class="aspect-[9/16] w-full max-w-[300px] mx-auto rounded-2xl overflow-hidden border border-slate-700 bg-black">
+            <iframe
+              src="https://www.youtube.com/embed/${game.embedId}?rel=0"
+              title="${game.title} gameplay video"
+              class="w-full h-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <div class="text-center">
+            <a href="${game.videoUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-semibold text-red-400 hover:text-red-300 transition">
+              <i class="fa-brands fa-youtube"></i>
+              <span>Watch on YouTube Shorts</span>
+            </a>
+          </div>
+        </div>
+      ` : '';
 
       container.innerHTML = `
-        <div class="space-y-2 pr-8">
-          <div class="text-xs font-mono text-neonCyan uppercase">${game.genre}</div>
-          <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-white">${game.title}</h2>
-          <p class="text-xs text-purple-300 font-mono">Role: ${game.role}</p>
+        <div class="flex items-start gap-4 pr-8">
+          ${modalIcon}
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-neonCyan uppercase">${game.genre}</div>
+            <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-white">${game.title}</h2>
+            <p class="text-xs text-purple-300 font-mono">Role: ${game.role}</p>
+          </div>
         </div>
+
+        ${videoBlock}
 
         <p class="text-slate-300 text-sm leading-relaxed">${game.fullDesc}</p>
 
@@ -859,6 +934,7 @@
     function closeModal() {
       const modal = document.getElementById('project-modal');
       modal.classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('modal-content').innerHTML = '';
       document.body.style.overflow = 'auto';
     }
 
